@@ -50,10 +50,10 @@ This repository contains only the three modified Ultralytics source files and th
 The intended call pattern is:
 
 ```python
-from ultralytics import YOLO
-from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer
+from ultralytics import YOLOE
+from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer, YOLOESegtrainer
 
-model = YOLO("path/to/yoloe-seg-checkpoint.pt")
+model = YOLOE("path/to/yoloe-seg-checkpoint.pt")
 
 model.tune(
     trainer=YOLOEPESegTrainer,
