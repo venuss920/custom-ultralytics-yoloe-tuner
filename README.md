@@ -1,7 +1,5 @@
 # Extension of the Ultralytics API – YOLOE-26 Genetic Hyperparameter Tuning
 
-yoloe, ultralytics, yolo, yolov8, yolov11, yolov26, object-detection, instance-segmentation, semantic-segmentation, computer-vision, deep-learning, machine-learning, artificial-intelligence, hyperparameter-optimization, hyperparameter-tuning, genetic-algorithm, genetic-optimization, model-training, model-fine-tuning, pytorch, python, custom-trainer, model-optimization, computer-vision-research, image-processing, coco-dataset
-
 A focused source-code patch that extends the Ultralytics hyperparameter tuning workflow to support custom trainers, including `YOLOESegTrainer` and `YOLOEPESegTrainer`, for YOLOE-26 segmentation experiments.
 
 This extension enables the use of custom YOLOE trainers within the existing genetic hyperparameter optimization workflow provided by Ultralytics.
