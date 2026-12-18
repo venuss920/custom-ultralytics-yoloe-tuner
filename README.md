@@ -337,6 +337,18 @@ The modified source files retain their original Ultralytics license notices.
 
 Review the applicable AGPL-3.0 obligations before redistributing or deploying modified versions of the source code.
 
+## 10. Citation and References
+
+@misc{wang2025yoloerealtimeseeing,
+      title={YOLOE: Real-Time Seeing Anything},
+      author={Ao Wang and Lihao Liu and Hui Chen and Zijia Lin and Jungong Han and Guiguang Ding},
+      year={2025},
+      eprint={2503.07465},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2503.07465},
+}
+
 ---
 
 **Project objective:** Extend the existing Ultralytics genetic hyperparameter tuning API to support custom YOLOE segmentation trainers, enabling experimentation with both standard YOLOE segmentation training and YOLOE-PE linear probing through a unified tuning interface.
