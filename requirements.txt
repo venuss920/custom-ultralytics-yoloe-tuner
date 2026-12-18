@@ -1,1 +1,39 @@
+# YOLOE Genetic Hyperparameter Tuning
+# Verified environment:
+# Ultralytics: 8.4.71 (modified local source)
+# PyTorch: 2.6.0+cu124
+#
+# Install PyTorch first with the CUDA 12.4 wheel index:
+#   pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+#
+# Then install the remaining dependencies and this modified repository:
+#   pip install -r requirements.txt
+#   pip install -e .
+#
+# Ultralytics is intentionally NOT listed here. This project uses the
+# modified local Ultralytics source code, installed in editable mode.
+
+torch==2.6.0
+torchvision==0.21.0
+
+# Core dependencies
+numpy
+opencv-python
+Pillow
+PyYAML
+requests
+scipy
+
+# Visualization and data processing
+matplotlib
+pandas
+seaborn
+
+# System utilities
+psutil
+py-cpuinfo
+polars
+
+# Ultralytics dependencies
+ultralytics-thop
 
