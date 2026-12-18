@@ -164,7 +164,7 @@ The intended call pattern is:
 from ultralytics import YOLOE
 from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer, YOLOESegtrainer
 
-model = YOLOE("path/to/yoloe-seg-checkpoint.pt")
+model = YOLOE("yoloe-26n-seg.pt")
 
 model.tune(
     trainer=YOLOEPESegTrainer, or YOLOEPESegTrainer
