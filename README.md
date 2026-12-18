@@ -498,44 +498,6 @@ This allows users to control which hyperparameters are explored during genetic o
 
 Instead of relying entirely on the default search space, users can define parameter-specific ranges for their YOLOE segmentation experiments.
 
-### Example: Define a custom search space
-
-```python
-from ultralytics import YOLOE
-from ultralytics.models.yolo.yoloe.train_seg import YOLOESegTrainer
-
-model = YOLOE("yoloe-26s-seg.pt")
-
-custom_space = {
-    "lr0": (1e-5, 1e-2),
-    "lrf": (0.01, 1.0),
-    "momentum": (0.6, 0.98),
-    "weight_decay": (0.0, 0.001),
-    "warmup_epochs": (0.0, 5.0),
-    "box": (1.0, 10.0),
-    "cls": (0.1, 4.0),
-    "dfl": (0.5, 4.0),
-    "hsv_h": (0.0, 0.1),
-    "hsv_s": (0.0, 0.9),
-    "hsv_v": (0.0, 0.9),
-    "degrees": (0.0, 45.0),
-    "translate": (0.0, 0.2),
-    "scale": (0.0, 0.9),
-    "flipup": (0.0, 1.0),
-    "fliplr": (0.0, 1.0),
-}
-
-model.tune(
-    trainer=YOESegTrainer,
-    data="path/to/data.yaml",
-    epochs=50,
-    iterations=20,
-    imgsz=640,
-    batch=8,
-    space=custom_space,
-)
-```
-
 ### Search-space configuration
 
 | Hyperparameter | Search range | Purpose |
