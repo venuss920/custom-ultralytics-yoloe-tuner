@@ -1,87 +1,167 @@
-# Extension of Ultralytics API - for YOLOE26 Genetic Hyperparameter Tuning
+# Extension of the Ultralytics API – YOLOE-26 Genetic Hyperparameter Tuning
 
-A focused patch set that extends the Ultralytics tuning workflow to accept a custom trainer, including `YOLOEPESegTrainer`,'YOLOESegTrainer' for YOLOE segmentation experiments.
+A focused source-code patch that extends the Ultralytics hyperparameter tuning workflow to support custom trainers, including `YOLOESegTrainer` and `YOLOEPESegTrainer`, for YOLOE-26 segmentation experiments.
 
-This repository contains only the three modified Ultralytics source files and the accompanying project documentation. It is **not** a standalone replacement for the Ultralytics package: the files are intended to be applied to a compatible Ultralytics source checkout.
+This extension enables the use of custom YOLOE trainers within the existing genetic hyperparameter optimization workflow provided by Ultralytics.
 
-## What was changed
+**Important:** This repository contains only three modified Ultralytics source files and accompanying project documentation. It is not a standalone replacement for the Ultralytics package. The patch must be applied to a compatible, complete Ultralytics source checkout.
+
+## 1. What was changed
 
 ### `ultralytics/engine/model.py`
 
-- Adds an optional `trainer` argument to `Model.tune()`.
-- Passes the current model and custom trainer into `Tuner`.
-- Rejects the combination of a custom trainer and Ray Tune explicitly.
+- Extended `Model.tune()` with an optional `trainer` argument.
+- Passed the current model instance and custom trainer class to the `Tuner`.
+- Preserved the existing tuning interface for standard Ultralytics models.
+- Explicitly rejects the combination of a custom trainer and Ray Tune (`use_ray=True`).
 
 ### `ultralytics/engine/tuner.py`
 
-- Extends `Tuner` to retain the model and optional trainer.
-- Keeps the original subprocess-based training path when no custom trainer is supplied.
-- When a custom trainer is supplied, creates a fresh model for each tuning iteration and calls its `.train()` method with the selected trainer and trial arguments.
-- Continues to read the resulting checkpoint metrics for the tuning process.
+- Extended the `Tuner` class to retain the model instance and optional custom trainer.
+- Preserved the original subprocess-based training workflow when no custom trainer is supplied.
+- Added a custom-trainer execution path.
+- Creates a fresh model instance for each tuning iteration.
+- Calls the model's `.train()` method with the selected trainer and trial-specific hyperparameters.
+- Reads the resulting checkpoint metrics for evaluating each genetic tuning iteration.
+
+This allows YOLOE segmentation trainers to participate in the existing genetic hyperparameter optimization process.
 
 ### `ultralytics/utils/__init__.py`
 
-- Adds explicit shallow-copy, deep-copy, and state-restoration methods to `IterableSimpleNamespace`.
+- Added explicit shallow-copy support.
+- Added explicit deep-copy support.
+- Added state-restoration methods.
 - Handles missing Python special-method lookups without masking them with the custom attribute error.
 
-## Applying the patch
+These changes address the `IterableSimpleNamespace` `__deepcopy__` compatibility issue encountered during the tuning implementation.
 
-1. Clone a compatible Ultralytics source checkout:
+## 2. Repository structure
 
-   ```bash
-   git clone https://github.com/ultralytics/ultralytics.git
-   cd ultralytics
-   ```
+The GitHub repository contains the following patch files:
 
-2. Back up the three corresponding files in that checkout.
-3. Copy the three files from this repository into the matching paths, preserving the directory structure.
-4. Install the checkout in editable mode in your environment:
+```text
+Ultralytics-YOLOE-Tuner/
+│
+├── ultralytics/
+│   ├── engine/
+│   │   ├── model.py
+│   │   └── tuner.py
+│   │
+│   └── utils/
+│       └── __init__.py
+│
+├── requirements.txt
+├── README.md
+└── LICENSE
+```
 
-   ```bash
-   pip install -e .
-   ```
+The three Python files are modified versions of their corresponding files in the Ultralytics source repository.
 
-5. Verify that Python imports the intended local checkout before running experiments.
-6. Installation instructions
-# 1. Create virtual environment
-python -m venv .venv
+## 3. Applying the patch to Ultralytics
 
-# 2. Activate environment
-.venv\Scripts\activate
+### Step 1: Clone the original Ultralytics repository
 
-# 3. Install PyTorch with CUDA 12.4
-pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+```bash
+git clone https://github.com/ultralytics/ultralytics.git
+cd ultralytics
+```
 
-# 4. Install dependencies
-pip install -r requirements.txt
+### Step 2: Back up the original source files
 
-# 5. Install your modified local Ultralytics repository
+Before applying the modifications, create backups of:
+
+```text
+ultralytics/engine/model.py
+ultralytics/engine/tuner.py
+ultralytics/utils/__init__.py
+```
+
+### Step 3: Apply the modified files
+
+Copy the three files from this repository into the corresponding locations in the complete Ultralytics checkout.
+
+Preserve the original directory structure.
+
+### Step 4: Install the modified Ultralytics source
+
+Install the complete, modified Ultralytics checkout in editable mode.
+
+```bash
 pip install -e .
-> These files were modified against a particular Ultralytics codebase. Before applying them to a different release or commit, compare the source and resolve any API differences.
->
-## Verification: Custom YOLOE Trainer Integration
+```
 
-A verification script was implemented to test the modifications to the Ultralytics tuning workflow before running a complete hyperparameter optimization.
+This ensures that Python imports the modified local implementation rather than an unrelated PyPI installation.
 
-### 1. Load the local Ultralytics implementation
+## 4. Environment setup and installation
 
-The local repository is added to the Python path to ensure that the modified source files are used rather than another installed Ultralytics package.
+### Verified environment
+
+| Component | Version |
+|---|---|
+| Ultralytics | 8.4.71 (modified source) |
+| PyTorch | 2.6.0+cu124 |
+| Torchvision | 0.21.0 |
+| CUDA wheel index | CUDA 12.4 |
+
+### Step 1: Create a virtual environment
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### Step 2: Install PyTorch with CUDA 12.4
+
+```powershell
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+```
+
+### Step 3: Install the remaining dependencies
+
+From the patch repository directory:
+
+```powershell
+pip install -r requirements.txt
+```
+
+### Step 4: Install the modified Ultralytics checkout
+
+Navigate to the complete Ultralytics checkout where the three modified files were applied:
+
+```powershell
+cd D:\ultralytics
+pip install -e .
+```
+
+**Important:** `requirements.txt` intentionally does not contain `ultralytics`. The project must use the modified local Ultralytics source code.
+
+## 5. Verification of the modified implementation
+
+A verification script was implemented to check the modifications before executing a complete hyperparameter optimization.
+
+### 5.1 Verify the local Ultralytics installation
 
 ```python
 import sys
-sys.path.insert(0, r"D:\ultralytics-yoloe-tuner")
-
-import ultralytics
 import torch
+import ultralytics
+
+sys.path.insert(0, r"D:\ultralytics")
+
+import ultralytics.engine.model as model_module
+import ultralytics.engine.tuner as tuner_module
 
 print("Ultralytics:", ultralytics.__file__)
 print("Version:", ultralytics.__version__)
 print("PyTorch:", torch.__version__)
+
+print("Model module:", model_module.__file__)
+print("Tuner module:", tuner_module.__file__)
 ```
 
-### 2. Verify IterableSimpleNamespace deepcopy support
+The displayed paths should point to the complete local Ultralytics checkout.
 
-The modified `IterableSimpleNamespace` is tested using Python's `deepcopy()` operation.
+### 5.2 Verify IterableSimpleNamespace deepcopy support
 
 ```python
 from copy import deepcopy
@@ -89,18 +169,17 @@ from ultralytics.utils import IterableSimpleNamespace
 
 obj = IterableSimpleNamespace(a=1)
 
-print("Object:", obj)
+print("Original:", obj)
 print("Deepcopy:", deepcopy(obj))
 ```
 
-This verifies that the namespace can be deep-copied, addressing the `__deepcopy__` compatibility issue encountered during tuning.
+This checks that the modified namespace supports Python's deep-copy operation.
 
-### 3. Verify YOLOE model and trainer availability
-
-Load the YOLOE-26 segmentation checkpoint and inspect the available trainer classes.
+### 5.3 Verify YOLOE model and trainer availability
 
 ```python
 from ultralytics import YOLOE
+
 from ultralytics.models.yolo.yoloe.train_seg import (
     YOLOESegTrainer,
     YOLOEPESegTrainer,
@@ -116,12 +195,11 @@ print(
     model.task_map[model.task]["trainer"].__name__
 )
 
-print("Custom trainer:", YOLOEPESegTrainer.__name__)
+print("YOLOE segmentation trainer:", YOLOESegTrainer.__name__)
+print("YOLOE-PE trainer:", YOLOEPESegTrainer.__name__)
 ```
 
-### 4. Verify the modified model.tune() interface
-
-Inspect the modified tuning method to confirm that it supports the additional `trainer` argument.
+### 5.4 Verify the modified model.tune() interface
 
 ```python
 import inspect
@@ -129,9 +207,9 @@ import inspect
 print("Tune signature:", inspect.signature(model.tune))
 ```
 
-### 5. Verify custom trainer registration in Tuner
+The modified method should expose the additional `trainer` argument.
 
-Instantiate the modified `Tuner` without starting any optimization iterations.
+### 5.5 Verify custom trainer registration in Tuner
 
 ```python
 from ultralytics.engine.tuner import Tuner
@@ -139,49 +217,31 @@ from ultralytics.engine.tuner import Tuner
 tuner = Tuner(
     args={"model": "yoloe-26s-seg.pt"},
     model=model,
-    trainer=YOLOESegTrainer, or YOLOEPESegTrainer
+    trainer=YOLOESegTrainer,
 )
 
 print("Tuner model:", type(tuner.model).__name__)
 print("Tuner trainer:", tuner.trainer.__name__)
 ```
 
-### Verify that the modified local source files are imported
+This verifies that the modified `Tuner` accepts and retains the model and custom trainer.
 
-```python
-import ultralytics.engine.model as model_module
-import ultralytics.engine.tuner as tuner_module
+## 6. Example: YOLOE segmentation genetic tuning
 
-print("Ultralytics:", ultralytics.__file__)
-print("Model module:", model_module.__file__)
-print("Tuner module:", tuner_module.__file__)
-```
+The intended workflow supports two different YOLOE trainer configurations.
 
-### Verification scope
+### A. Standard YOLOE segmentation trainer
 
-These checks verify:
-
-- Local modified Ultralytics source code is being imported.
-- `IterableSimpleNamespace` supports deep copying.
-- YOLOE-26 segmentation model loading works.
-- The modified `model.tune()` interface exposes the custom trainer argument.
-- The modified `Tuner` accepts and stores the model and trainer.
-
-**Note:** This is an initialization and integration test. It does not execute a complete hyperparameter tuning run or verify the final optimization results. The example uses `YOLOESegTrainer`; `YOLOEPESegTrainer` is also imported and identified for the linear-probing workflow.
-
-
-## Example: YOLOE segmentation tuning
-
-The intended call pattern is:
+`YOLOESegTrainer` can be used for standard YOLOE segmentation training.
 
 ```python
 from ultralytics import YOLOE
-from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer, YOLOESegtrainer
+from ultralytics.models.yolo.yoloe.train_seg import YOLOESegTrainer
 
-model = YOLOE("yoloe-26n-seg.pt")
+model = YOLOE("yoloe-26s-seg.pt")
 
 model.tune(
-    trainer=YOLOEPESegTrainer, or YOLOEPESegTrainer
+    trainer=YOLOESegTrainer,
     data="path/to/data.yaml",
     epochs=50,
     iterations=20,
@@ -190,27 +250,43 @@ model.tune(
 )
 ```
 
-Adjust the checkpoint, dataset, and training settings to match your experiment and the trainer API in the Ultralytics checkout you are using. The custom-trainer path in this implementation is not supported together with `use_ray=True`.
+### B. YOLOE-PE segmentation trainer (linear probing)
 
-### Initial Testing with COCO8 Segmentation Dataset
+`YOLOEPESegTrainer` can be used for the YOLOE-PE linear-probing workflow.
 
-Before applying the modified tuning workflow to a custom dataset, an initial test was performed using the Ultralytics COCO8 segmentation dataset (`coco8-seg.yaml`).
+```python
+from ultralytics import YOLOE
+from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer
 
-The purpose was to check whether the modified trainer integration could work with a standard segmentation dataset and validate the tuning workflow in a controlled environment.
+model = YOLOE("yoloe-26s-seg.pt")
 
-**Testing objectives:**
-- Verify compatibility with the COCO8 segmentation dataset.
-- Check whether the custom trainer can be passed through `model.tune()`.
-- Validate model initialization and training configuration.
-- Identify potential issues in the modified tuning and trainer execution workflow before using custom annotations.
+model.tune(
+    trainer=YOLOEPESegTrainer,
+    data="path/to/data.yaml",
+    epochs=50,
+    iterations=20,
+    imgsz=640,
+    batch=8,
+)
+```
 
-**Dataset configuration:**
+Both examples use the same extended `model.tune()` interface. The trainer determines the training procedure used for each trial.
+
+The checkpoint, dataset, and hyperparameters should be selected according to the intended experiment and trainer requirements.
+
+**Limitation:** The custom-trainer execution path is not supported together with `use_ray=True`.
+
+## 7. Initial testing with COCO8 segmentation
+
+Before applying the modified tuning workflow to the custom segmentation dataset, an initial integration test was performed using the Ultralytics COCO8 segmentation dataset.
+
+Dataset configuration:
 
 ```python
 data = "coco8-seg.yaml"
 ```
 
-**Example tuning configuration:**
+Example:
 
 ```python
 from ultralytics import YOLOE
@@ -228,18 +304,39 @@ model.tune(
 )
 ```
 
-The COCO8 test serves as an initial integration test. It should not be interpreted as a benchmark or final performance evaluation.
+### Testing objectives
 
-**Next step:** Apply the same modified tuning workflow to the custom segmentation dataset and evaluate the resulting hyperparameter configurations.
+- Verify compatibility with a standard segmentation dataset.
+- Check whether a custom trainer can be passed through `model.tune()`.
+- Validate model initialization and training configuration.
+- Identify issues in the modified tuning and trainer execution workflow.
+- Establish a baseline integration test before using custom annotations.
 
-## Scope and limitations
+The COCO8 test is an initial integration test, not a benchmark or final performance evaluation.
 
-- This is a source-code patch/extension, not a fork containing the complete Ultralytics package.
-- The custom trainer must be compatible with the model and training arguments passed to each trial.
-- Each custom-trainer trial instantiates a fresh model using the configured model reference. Confirm that this reference is a valid checkpoint/model identifier in your environment.
-- Validate checkpoint creation and metric availability for your trainer before running a large tuning sweep.
-- The uploaded source snapshot contains no dedicated automated test suite for this patch. Run a small smoke test on your own dataset before a full experiment.
+### Next step
 
-## License
+Apply the same modified tuning workflow to the custom segmentation dataset and evaluate the resulting hyperparameter configurations.
 
-The included `LICENSE` file retains the Ultralytics AGPL-3.0 license. The modified source files retain their original Ultralytics license notices. Review the license obligations before redistributing or deploying modified versions.
+## 8. Scope and limitations
+
+- This repository is a focused source-code extension, not a complete Ultralytics fork.
+- The patch was developed against a particular Ultralytics codebase (8.4.71).
+- Applying it to other versions may require additional API modifications.
+- Custom trainers must be compatible with the model, checkpoint, and training arguments used in each trial.
+- Each custom-trainer trial creates a fresh model instance using the configured model reference.
+- Checkpoint creation and metric availability must be verified for the selected trainer.
+- A small smoke test is recommended before running a large optimization sweep.
+- The included verification checks cover initialization and integration, not the complete correctness of a long-running genetic optimization.
+
+## 9. License
+
+The included `LICENSE` file retains the Ultralytics AGPL-3.0 license.
+
+The modified source files retain their original Ultralytics license notices.
+
+Review the applicable AGPL-3.0 obligations before redistributing or deploying modified versions of the source code.
+
+---
+
+**Project objective:** Extend the existing Ultralytics genetic hyperparameter tuning API to support custom YOLOE segmentation trainers, enabling experimentation with both standard YOLOE segmentation training and YOLOE-PE linear probing through a unified tuning interface.
