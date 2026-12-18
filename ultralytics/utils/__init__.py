@@ -332,18 +332,46 @@ class IterableSimpleNamespace(SimpleNamespace):
     def __str__(self):
         """Return a human-readable string representation of the object."""
         return "\n".join(f"{k}={v}" for k, v in vars(self).items())
+    def __deepcopy__(self, memo):
+        from copy import deepcopy
 
+        cls = self.__class__
+        result = cls.__new__(cls)
+
+        memo[id(self)] = result
+
+        for key, value in vars(self).items():
+            setattr(result, key, deepcopy(value, memo))
+
+        return result
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        
     def __getattr__(self, attr):
         """Provide a custom attribute access error message with helpful information."""
+        
+        # # Allow Python's special-method lookup to behave normally.
+        if attr.startswith("__") and attr.endswith("__"):
+            raise AttributeError(attr)
+
         name = self.__class__.__name__
         raise AttributeError(
-            f"""
-            '{name}' object has no attribute '{attr}'. This may be caused by a modified or out of date ultralytics
-            'default.yaml' file.\nPlease update your code with 'pip install -U ultralytics' and if necessary replace
-            {DEFAULT_CFG_PATH} with the latest version from
-            https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/default.yaml
-            """
+            f"'{name}' object has no attribute '{attr}'. "
+            "This may be caused by a modified or out of date "
+            "ultralytics 'default.yaml' file."
         )
+        # name = self.__class__.__name__
+        # raise AttributeError(
+        #     f"""
+        #     '{name}' object has no attribute '{attr}'. This may be caused by a modified or out of date ultralytics
+        #     'default.yaml' file.\nPlease update your code with 'pip install -U ultralytics' and if necessary replace
+        #     {DEFAULT_CFG_PATH} with the latest version from
+        #     https://github.com/ultralytics/ultralytics/blob/main/ultralytics/cfg/default.yaml
+        #     """
+        # )
+    def __copy__(self):
+        """Return a shallow copy of the namespace."""
+        return self.__class__(**self.__dict__.copy())
 
     def get(self, key, default=None):
         """Return the value of the specified key if it exists; otherwise, return the default value."""

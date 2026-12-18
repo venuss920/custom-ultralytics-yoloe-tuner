@@ -84,7 +84,8 @@ class Tuner:
         >>> model.tune(space={"lr0": (1e-5, 1e-2), "momentum": (0.7, 0.98)})
     """
 
-    def __init__(self, args=DEFAULT_CFG, _callbacks: dict | None = None):
+    def __init__(self, args=DEFAULT_CFG, _callbacks: dict | None = None,model=None,
+    trainer=None):
         """Initialize the Tuner with configurations.
 
         Args:
@@ -123,7 +124,8 @@ class Tuner:
         mongodb_uri = args.pop("mongodb_uri", None)
         mongodb_db = args.pop("mongodb_db", "ultralytics")
         mongodb_collection = args.pop("mongodb_collection", "tuner_results")
-
+        self.model = model
+        self.trainer = trainer
         self.args = get_cfg(overrides=args)
         self.args.exist_ok = self.args.resume  # resume w/ same tune_dir
         self.tune_dir = get_save_dir(self.args, name=self.args.name or "tune")
@@ -504,14 +506,40 @@ class Tuner:
                     train_args["data"] = d
                     train_args["save_dir"] = str(save_dir[j])  # pass save_dir to subprocess to ensure same path is used
                     # Train YOLO model with mutated hyperparameters (run in subprocess to avoid dataloader hang)
-                    launch = [
-                        __import__("sys").executable,
-                        "-m",
-                        "ultralytics.cfg.__init__",
-                    ]  # workaround yolo not found
-                    cmd = [*launch, "train", *(f"{k}={v}" for k, v in train_args.items())]
-                    subprocess.run(cmd, check=True)
-                    ckpt_file = weights_dir[j] / ("best.pt" if (weights_dir[j] / "best.pt").exists() else "last.pt")
+                    # Train using the selected trainer
+                    if self.trainer is None:
+
+                        # Original Ultralytics subprocess implementation
+                        launch = [
+                            __import__("sys").executable,
+                            "-m",
+                            "ultralytics.cfg.__init__",
+                        ]
+
+                        cmd = [
+                            *launch,
+                            "train",
+                            *(f"{k}={v}" for k, v in train_args.items()),
+                        ]
+
+                        subprocess.run(cmd, check=True)
+
+                    else:
+
+                        # Create a fresh YOLOE model for every tuning iteration
+                        trial_model = self.model.__class__(self.args.model)
+
+                        # Train using the custom trainer
+                        trial_model.train(
+                            trainer=self.trainer,
+                            **train_args,
+                        )
+
+                    # Retrieve training metrics
+                    ckpt_file = weights_dir[j] / (
+                        "best.pt" if (weights_dir[j] / "best.pt").exists() else "last.pt"
+                    )
+
                     metrics_i = torch_load(ckpt_file)["train_metrics"]
                     metrics = metrics_i
 

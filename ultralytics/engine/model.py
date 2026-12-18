@@ -806,6 +806,7 @@ class Model(torch.nn.Module):
         self,
         use_ray=False,
         iterations=10,
+        trainer=None,
         *args: Any,
         **kwargs: Any,
     ):
@@ -848,7 +849,17 @@ class Model(torch.nn.Module):
 
             custom = {}  # method defaults
             args = {**self.overrides, **custom, **kwargs, "mode": "train"}  # highest priority args on the right
-            return Tuner(args=args, _callbacks=self.callbacks)(iterations=iterations)
+            if use_ray and trainer is not None:
+                raise ValueError(
+                    "Custom trainers are not supported with Ray Tune."
+                )
+
+            return Tuner(
+                args=args,
+                _callbacks=self.callbacks,
+                model=self,
+                trainer=trainer,
+            )(iterations=iterations)
 
     def _apply(self, fn) -> Model:
         """Apply a function to model parameters, buffers, and tensors.
