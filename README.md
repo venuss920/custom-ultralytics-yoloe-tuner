@@ -23,6 +23,73 @@ This extension enables the use of custom YOLOE trainers within the existing gene
 - Creates a fresh model instance for each tuning iteration.
 - Calls the model's `.train()` method with the selected trainer and trial-specific hyperparameters.
 - Reads the resulting checkpoint metrics for evaluating each genetic tuning iteration.
+- ### 4. Custom Trainer Integration in the Genetic Tuning Loop
+
+**File modified:** `ultralytics/utils/tuner.py`
+
+Modified the `Tuner.__call__()` method to support custom YOLOE trainers, particularly `YOLOEPESegTrainer`, during genetic hyperparameter optimization.
+
+Previously, the tuning workflow launched training through the Ultralytics CLI in a separate subprocess. This approach did not directly support passing custom trainer classes.
+
+To solve this, I introduced conditional trainer selection.
+
+**Implementation:**
+
+1. **Preserved the original training workflow:** When no custom trainer is provided (`self.trainer is None`), the original Ultralytics subprocess-based training implementation is used.
+2. **Custom trainer support:** When a custom trainer is provided, training is executed directly through `model.train()`.
+3. **Fresh model initialization:** A new model instance is created for every tuning iteration using the original checkpoint. This prevents model weights from carrying over between genetic optimization trials.
+4. **Hyperparameter forwarding:** All training arguments, including mutated hyperparameters, dataset configuration, validation settings, and output directory, are forwarded to the custom trainer.
+5. **Metric extraction:** After training, the best available checkpoint (`best.pt`, otherwise `last.pt`) is loaded to retrieve the training metrics and calculate the fitness score.
+
+**Modified implementation:**
+
+```python
+if self.trainer is None:
+    # Original Ultralytics subprocess implementation
+    launch = [
+        __import__("sys").executable,
+        "-m",
+        "ultralytics.cfg.__init__",
+    ]
+
+    cmd = [
+        *launch,
+        "train",
+        *(f"{k}={v}" for k, v in train_args.items()),
+    ]
+
+    subprocess.run(cmd, check=True)
+
+else:
+    # Create a fresh model for every tuning iteration
+    trial_model = self.model.__class__(self.args.model)
+
+    # Train using the selected custom trainer
+    trial_model.train(
+        trainer=self.trainer,
+        **train_args,
+    )
+
+# Retrieve training metrics
+ckpt_file = weights_dir[j] / (
+    "best.pt" if (weights_dir[j] / "best.pt").exists() else "last.pt"
+)
+
+metrics_i = torch_load(ckpt_file)["train_metrics"]
+metrics = metrics_i
+```
+
+**Result:**
+
+The genetic hyperparameter tuning workflow can now run custom YOLOE segmentation trainers while staying compatible with the original Ultralytics subprocess-based training workflow.
+
+This enables experiments such as:
+
+- YOLOE-26 segmentation with `YOLOEPESegTrainer`.
+- Custom trainer-based genetic hyperparameter optimization.
+- Independent model initialization for every tuning iteration.
+- Fitness-based hyperparameter evolution using the resulting training metrics.
+
 
 This allows YOLOE segmentation trainers to participate in the existing genetic hyperparameter optimization process.
 
