@@ -431,7 +431,7 @@ from ultralytics.engine.tuner import Tuner
 tuner = Tuner(
     args={"model": "yoloe-26s-seg.pt"},
     model=model,
-    trainer=YOLOESegTrainer,
+    trainer=YOLOEPESegTrainer,
 )
 
 print("Tuner model:", type(tuner.model).__name__)
