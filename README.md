@@ -395,6 +395,53 @@ model.tune(
     batch=2,
 )
 ```
+### Successful Integration Test – YOLOE-26 Segmentation Genetic Tuning
+
+The modified Ultralytics tuning implementation was successfully executed using the YOLOE-26 small segmentation checkpoint and the standard `YOLOESegTrainer`.
+
+**Test configuration:**
+
+| Parameter | Value |
+|---|---|
+| Ultralytics | 8.4.71 (modified source) |
+| PyTorch | 2.6.0+cu124 |
+| Model | YOLOE-26s-seg |
+| Trainer | YOLOESegTrainer |
+| Dataset | COCO8 Segmentation |
+| Epochs per iteration | 2 |
+| Genetic tuning iterations | 2 |
+| Image size | 640 |
+| Batch size | 2 |
+| GPU | NVIDIA RTX 4060 Laptop GPU |
+
+**Observed results:**
+
+| Metric | Best observed value |
+|---|---:|
+| Box Precision | 0.64983 |
+| Box Recall | 0.69465 |
+| Box mAP50 | 0.85490 |
+| Box mAP50-95 | 0.65397 |
+| Mask Precision | 0.65578 |
+| Mask Recall | 0.70000 |
+| Mask mAP50 | 0.83125 |
+| Mask mAP50-95 | 0.59294 |
+| Best fitness | 1.24691 |
+
+**Verified functionality:**
+
+- Custom trainer successfully passed through the modified `model.tune()` interface.
+- The modified Tuner initialized with the supplied YOLOE model and trainer.
+- Fresh YOLOE model instances were initialized for tuning trials.
+- Two training iterations completed successfully.
+- Genetic mutation generated different hyperparameter configurations between iterations.
+- Validation metrics and checkpoint files were retrieved successfully.
+- Best hyperparameters were saved to `best_hyperparameters.yaml`.
+- Tuning fitness and scatter plots were generated.
+
+**Result:** The integration test confirms that the modified custom-trainer execution path works with `YOLOESegTrainer` for YOLOE-26 segmentation.
+
+**Limitations:** This was a short integration test using only two iterations, two epochs per iteration, and the small COCO8 dataset. The results demonstrate execution and integration, not convergence or generalization performance. YOLOE-PE linear-probing integration and custom search-space behavior require separate testing.
 
 ### Testing objectives
 
