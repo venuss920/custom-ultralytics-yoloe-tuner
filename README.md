@@ -42,7 +42,21 @@ This repository contains only the three modified Ultralytics source files and th
    ```
 
 5. Verify that Python imports the intended local checkout before running experiments.
+6. Installation instructions
+# 1. Create virtual environment
+python -m venv .venv
 
+# 2. Activate environment
+.venv\Scripts\activate
+
+# 3. Install PyTorch with CUDA 12.4
+pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
+
+# 4. Install dependencies
+pip install -r requirements.txt
+
+# 5. Install your modified local Ultralytics repository
+pip install -e .
 > These files were modified against a particular Ultralytics codebase. Before applying them to a different release or commit, compare the source and resolve any API differences.
 >
 ## Verification: Custom YOLOE Trainer Integration
