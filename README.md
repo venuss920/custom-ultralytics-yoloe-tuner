@@ -52,6 +52,28 @@ The following changes were introduced:
 - Forwarded the selected custom trainer class to the Tuner.
 - Added a compatibility check to prevent combining custom trainers with Ray Tune.
 
+Trainer Attribute Initialization
+
+Added a trainer attribute to the Model class constructor (__init__()).
+
+Code change:
+
+self.callbacks = callbacks.get_default_callbacks()
+self.predictor = None  # reuse predictor
+self.model = None      # model object
+self.trainer = None    # trainer object
+self.ckpt = {}         # if loaded from *.pt
+
+Purpose:
+
+Initializes self.trainer when a new Model instance is created.
+
+Provides a dedicated attribute to maintain a trainer reference.
+
+Supports the custom trainer integration introduced for genetic hyperparameter tuning.
+
+Note: This change initializes the trainer attribute. The actual custom trainer execution and integration with the tuning workflow are implemented separately in model.py's tune() method and tuner.py.
+
 **Implementation:**
 
 ```python
