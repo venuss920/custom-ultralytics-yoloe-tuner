@@ -74,7 +74,7 @@ Note: This change initializes the trainer attribute. The actual custom trainer e
 
 
 b)
-```python
+
 def tune(
     self,
     use_ray=False,
