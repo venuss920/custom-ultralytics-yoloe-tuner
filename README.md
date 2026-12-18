@@ -25,23 +25,84 @@ This extension enables the use of custom YOLOE trainers within the existing gene
 - Reads the resulting checkpoint metrics for evaluating each genetic tuning iteration.
 - ### 4. Custom Trainer Integration in the Genetic Tuning Loop
 
-**File modified:** `ultralytics/utils/tuner.py`
+## Source Code Modifications
 
-Modified the `Tuner.__call__()` method to support custom YOLOE trainers, particularly `YOLOEPESegTrainer`, during genetic hyperparameter optimization.
+This project extends the original Ultralytics framework to support custom YOLOE segmentation trainers within its existing genetic hyperparameter optimization workflow.
 
-Previously, the tuning workflow launched training through the Ultralytics CLI in a separate subprocess. This approach did not directly support passing custom trainer classes.
+Three Ultralytics source files were modified to introduce custom trainer integration, fresh model initialization for individual tuning trials, and namespace copy compatibility.
 
-To solve this, I introduced conditional trainer selection.
+### 1. `ultralytics/engine/model.py`
+
+**Modification: Extended the `Model.tune()` interface.**
+
+The original `tune()` method did not expose a custom trainer argument to the Tuner.
+
+The following changes were introduced:
+
+- Added `trainer=None` to the `tune()` method.
+- Passed the current model instance (`self`) to the Tuner.
+- Forwarded the selected custom trainer class to the Tuner.
+- Added a compatibility check to prevent combining custom trainers with Ray Tune.
 
 **Implementation:**
 
-1. **Preserved the original training workflow:** When no custom trainer is provided (`self.trainer is None`), the original Ultralytics subprocess-based training implementation is used.
-2. **Custom trainer support:** When a custom trainer is provided, training is executed directly through `model.train()`.
-3. **Fresh model initialization:** A new model instance is created for every tuning iteration using the original checkpoint. This prevents model weights from carrying over between genetic optimization trials.
-4. **Hyperparameter forwarding:** All training arguments, including mutated hyperparameters, dataset configuration, validation settings, and output directory, are forwarded to the custom trainer.
-5. **Metric extraction:** After training, the best available checkpoint (`best.pt`, otherwise `last.pt`) is loaded to retrieve the training metrics and calculate the fitness score.
+```python
+if use_ray and trainer is not None:
+    raise ValueError(
+        "Custom trainers are not supported with Ray Tune."
+    )
 
-**Modified implementation:**
+return Tuner(
+    args=args,
+    _callbacks=self.callbacks,
+    model=self,
+    trainer=trainer,
+)(iterations=iterations)
+```
+
+**Purpose:**
+
+This modification makes custom trainer selection accessible directly through the Ultralytics model API.
+
+### 2. `ultralytics/engine/tuner.py`
+
+**Modification: Extended the genetic hyperparameter tuning engine.**
+
+The original Tuner primarily executed training through a subprocess using the Ultralytics CLI.
+
+The following modifications were introduced:
+
+**A. Extended Tuner initialization**
+
+Added two optional parameters:
+
+```python
+def __init__(
+    self,
+    args=DEFAULT_CFG,
+    _callbacks: dict | None = None,
+    model=None,
+    trainer=None,
+):
+```
+
+Stored the supplied model and trainer:
+
+```python
+self.model = model
+self.trainer = trainer
+```
+
+**B. Custom trainer execution**
+
+Introduced conditional training execution inside `Tuner.__call__()`.
+
+- If no custom trainer is provided, the original subprocess-based training workflow is retained.
+- If a custom trainer is provided, training is executed directly through `model.train()`.
+- A fresh model instance is initialized from the original checkpoint for every genetic optimization iteration.
+- The selected custom trainer and all training arguments are forwarded to the training process.
+
+**Implementation:**
 
 ```python
 if self.trainer is None:
@@ -64,34 +125,92 @@ else:
     # Create a fresh model for every tuning iteration
     trial_model = self.model.__class__(self.args.model)
 
-    # Train using the selected custom trainer
+    # Execute training with the selected custom trainer
     trial_model.train(
         trainer=self.trainer,
         **train_args,
     )
+```
 
-# Retrieve training metrics
+**C. Training metric extraction**
+
+After each training iteration, the implementation retrieves the best available checkpoint (`best.pt`, falling back to `last.pt`) and extracts its training metrics:
+
+```python
 ckpt_file = weights_dir[j] / (
-    "best.pt" if (weights_dir[j] / "best.pt").exists() else "last.pt"
+    "best.pt" if (weights_dir[j] / "best.pt").exists()
+    else "last.pt"
 )
 
 metrics_i = torch_load(ckpt_file)["train_metrics"]
 metrics = metrics_i
 ```
 
-**Result:**
+These metrics are used by the genetic optimization workflow to calculate fitness and evaluate hyperparameter configurations.
 
-The genetic hyperparameter tuning workflow can now run custom YOLOE segmentation trainers while staying compatible with the original Ultralytics subprocess-based training workflow.
+**Purpose:**
 
-This enables experiments such as:
+This modification enables the existing Ultralytics genetic tuning engine to execute custom YOLOE segmentation trainers while preserving the original training workflow for standard YOLO models.
 
-- YOLOE-26 segmentation with `YOLOEPESegTrainer`.
-- Custom trainer-based genetic hyperparameter optimization.
-- Independent model initialization for every tuning iteration.
-- Fitness-based hyperparameter evolution using the resulting training metrics.
+### 3. `ultralytics/utils/__init__.py`
 
+**Modification: Extended `IterableSimpleNamespace` copy compatibility.**
 
-This allows YOLOE segmentation trainers to participate in the existing genetic hyperparameter optimization process.
+Additional methods were implemented in `IterableSimpleNamespace` to support object copying and state restoration.
+
+**A. Deep copy support**
+
+```python
+def __deepcopy__(self, memo):
+    from copy import deepcopy
+
+    cls = self.__class__
+    result = cls.__new__(cls)
+
+    memo[id(self)] = result
+
+    for key, value in vars(self).items():
+        setattr(result, key, deepcopy(value, memo))
+
+    return result
+```
+
+**B. State restoration support**
+
+```python
+def __setstate__(self, state):
+    self.__dict__.update(state)
+```
+
+**C. Shallow copy support**
+
+```python
+def __copy__(self):
+    """Return a shallow copy of the namespace."""
+    return self.__class__(**self.__dict__.copy())
+```
+
+Additionally, `__getattr__()` was modified to handle Python special-method lookups and simplify attribute error handling.
+
+**Purpose:**
+
+These changes improve compatibility with Python copy operations and configuration namespace handling used during model and trainer initialization.
+
+---
+
+## Result of the Modifications
+
+The three source-code modifications establish the integration required to use custom YOLOE segmentation trainers within the Ultralytics genetic hyperparameter tuning workflow.
+
+The resulting implementation provides:
+
+- Custom trainer selection through `model.tune()`.
+- Integration of `YOLOEPESegTrainer` into the genetic tuning loop.
+- Fresh model initialization for each tuning iteration.
+- Forwarding of mutated hyperparameters and training configuration.
+- Extraction of checkpoint training metrics for fitness evaluation.
+- Preservation of the original subprocess-based training path when no custom trainer is supplied.
+- Improved copy and state restoration compatibility for `IterableSimpleNamespace`.
 
 ### `ultralytics/utils/__init__.py`
 
