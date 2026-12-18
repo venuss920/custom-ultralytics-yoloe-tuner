@@ -23,7 +23,12 @@ This extension enables the use of custom YOLOE trainers within the existing gene
 - Creates a fresh model instance for each tuning iteration.
 - Calls the model's `.train()` method with the selected trainer and trial-specific hyperparameters.
 - Reads the resulting checkpoint metrics for evaluating each genetic tuning iteration.
-- ### 4. Custom Trainer Integration in the Genetic Tuning Loop
+
+### `ultralytics/utils/__init__.py`
+
+**Modification: Extended `IterableSimpleNamespace` copy compatibility.**
+
+Additional methods were implemented in `IterableSimpleNamespace` to support object copying and state restoration.
 
 ## Source Code Modifications
 
