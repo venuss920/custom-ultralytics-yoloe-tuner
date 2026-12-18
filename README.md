@@ -481,7 +481,7 @@ Review the applicable AGPL-3.0 obligations before redistributing or deploying mo
 
 ## 10. Citation and References
 
-a) @misc{wang2025yoloerealtimeseeing,
+- @misc{wang2025yoloerealtimeseeing,
       title={YOLOE: Real-Time Seeing Anything},
       author={Ao Wang and Lihao Liu and Hui Chen and Zijia Lin and Jungong Han and Guiguang Ding},
       year={2025},
@@ -490,7 +490,9 @@ a) @misc{wang2025yoloerealtimeseeing,
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2503.07465},
 }
-b) https://github.com/ultralytics/ultralytics
+
+
+- https://github.com/ultralytics/ultralytics
 
 ---
 
