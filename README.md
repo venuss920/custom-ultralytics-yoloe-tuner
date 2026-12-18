@@ -56,21 +56,18 @@ Trainer Attribute Initialization
 
 Added a trainer attribute to the Model class constructor (__init__()).
 
-Code change:
+### 1. Initialize Trainer Attribute (`ultralytics/engine/model.py`)
 
+**Code Modification:**
+
+Added a dedicated `trainer` attribute to the `Model` class constructor (`__init__`).
+
+```python
 self.callbacks = callbacks.get_default_callbacks()
-self.predictor = None  # reuse predictor
-self.model = None      # model object
-self.trainer = None    # trainer object
-self.ckpt = {}         # if loaded from *.pt
-
-Purpose:
-
-Initializes self.trainer when a new Model instance is created.
-
-Provides a dedicated attribute to maintain a trainer reference.
-
-Supports the custom trainer integration introduced for genetic hyperparameter tuning.
+self.predictor = None  # Reuse predictor
+self.model = None      # Model object
+self.trainer = None    # Trainer object
+self.ckpt = {}         # If loaded from *.pt
 
 Note: This change initializes the trainer attribute. The actual custom trainer execution and integration with the tuning workflow are implemented separately in model.py's tune() method and tuner.py.
 
