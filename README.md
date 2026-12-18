@@ -61,8 +61,9 @@ Added a trainer attribute to the Model class constructor (__init__()).
 **Code Modification:**
 
 Added a dedicated `trainer` attribute to the `Model` class constructor (`__init__`).
-
+**Implementation:**
 ```python
+a) 
 self.callbacks = callbacks.get_default_callbacks()
 self.predictor = None  # Reuse predictor
 self.model = None      # Model object
@@ -71,8 +72,8 @@ self.ckpt = {}         # If loaded from *.pt
 
 Note: This change initializes the trainer attribute. The actual custom trainer execution and integration with the tuning workflow are implemented separately in model.py's tune() method and tuner.py.
 
-**Implementation:**
 
+b)
 ```python
 def tune(
     self,
