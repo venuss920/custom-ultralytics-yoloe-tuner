@@ -56,7 +56,7 @@ Trainer Attribute Initialization
 
 Added a trainer attribute to the Model class constructor (__init__()).
 
-### 1. Initialize Trainer Attribute (`ultralytics/engine/model.py`)
+### 1.1 Initialize Trainer Attribute (`ultralytics/engine/model.py`)
 
 **Code Modification:**
 
