@@ -55,6 +55,17 @@ The following changes were introduced:
 **Implementation:**
 
 ```python
+def tune(
+    self,
+    use_ray=False,
+    iterations=10,
+    trainer=None,
+    *args: Any,
+    **kwargs: Any,
+):
+.
+.
+.
 if use_ray and trainer is not None:
     raise ValueError(
         "Custom trainers are not supported with Ray Tune."
