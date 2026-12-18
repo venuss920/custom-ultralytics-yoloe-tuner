@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.vs/
+.idea/
+.pytest_cache/
+runs/
+mlruns/
+*.pt
+*.onnx
+*.engine
