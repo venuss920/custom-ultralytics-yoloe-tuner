@@ -1,6 +1,6 @@
 # Extension of the Ultralytics API – YOLOE-26 Genetic Hyperparameter Tuning
 
-A focused source-code patch that extends the Ultralytics hyperparameter tuning workflow to support custom trainers, including `YOLOESegTrainer` and `YOLOEPESegTrainer`, for YOLOE-26 segmentation experiments.
+A focused source-code patch that extends the Ultralytics hyperparameter tuning workflow to support custom trainers, *YOLOEPESegTrainer* , for YOLOE-26 segmentation experiments.
 
 This extension enables the use of custom YOLOE trainers within the existing genetic hyperparameter optimization workflow provided by Ultralytics.
 
