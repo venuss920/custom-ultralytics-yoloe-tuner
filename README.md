@@ -26,9 +26,12 @@ This extension enables the use of custom YOLOE trainers within the existing gene
 
 ### `ultralytics/utils/__init__.py`
 
-**Modification: Extended `IterableSimpleNamespace` copy compatibility.**
+- Added explicit shallow-copy support.
+- Added explicit deep-copy support.
+- Added state-restoration methods.
+- Handles missing Python special-method lookups without masking them with the custom attribute error.
 
-Additional methods were implemented in `IterableSimpleNamespace` to support object copying and state restoration.
+These changes address the `IterableSimpleNamespace` `__deepcopy__` compatibility issue encountered during the tuning implementation.
 
 ## Source Code Modifications
 
@@ -216,15 +219,6 @@ The resulting implementation provides:
 - Extraction of checkpoint training metrics for fitness evaluation.
 - Preservation of the original subprocess-based training path when no custom trainer is supplied.
 - Improved copy and state restoration compatibility for `IterableSimpleNamespace`.
-
-### `ultralytics/utils/__init__.py`
-
-- Added explicit shallow-copy support.
-- Added explicit deep-copy support.
-- Added state-restoration methods.
-- Handles missing Python special-method lookups without masking them with the custom attribute error.
-
-These changes address the `IterableSimpleNamespace` `__deepcopy__` compatibility issue encountered during the tuning implementation.
 
 ## 2. Repository structure
 
