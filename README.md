@@ -307,6 +307,7 @@ custom_space = {
     "degrees": (0.0, 45.0),
     "translate": (0.0, 0.2),
     "scale": (0.0, 0.9),
+    "flipup": (0.0, 1.0),
     "fliplr": (0.0, 1.0),
 }
 
