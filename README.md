@@ -276,7 +276,99 @@ The checkpoint, dataset, and hyperparameters should be selected according to the
 
 **Limitation:** The custom-trainer execution path is not supported together with `use_ray=True`.
 
-## 7. Initial testing with COCO8 segmentation
+## 7. For Custom Genetic Search Space - From Ultralytics
+
+The extended tuning workflow supports defining a custom hyperparameter search space through the existing Ultralytics `space` argument.
+
+This allows users to control which hyperparameters are explored during genetic optimization and specify their respective search ranges.
+
+Instead of relying entirely on the default search space, users can define parameter-specific ranges for their YOLOE segmentation experiments.
+
+### Example: Define a custom search space
+
+```python
+from ultralytics import YOLOE
+from ultralytics.models.yolo.yoloe.train_seg import YOLOESegTrainer
+
+model = YOLOE("yoloe-26s-seg.pt")
+
+custom_space = {
+    "lr0": (1e-5, 1e-2),
+    "lrf": (0.01, 1.0),
+    "momentum": (0.6, 0.98),
+    "weight_decay": (0.0, 0.001),
+    "warmup_epochs": (0.0, 5.0),
+    "box": (1.0, 10.0),
+    "cls": (0.1, 4.0),
+    "dfl": (0.5, 4.0),
+    "hsv_h": (0.0, 0.1),
+    "hsv_s": (0.0, 0.9),
+    "hsv_v": (0.0, 0.9),
+    "degrees": (0.0, 45.0),
+    "translate": (0.0, 0.2),
+    "scale": (0.0, 0.9),
+    "fliplr": (0.0, 1.0),
+}
+
+model.tune(
+    trainer=YOESegTrainer,
+    data="path/to/data.yaml",
+    epochs=50,
+    iterations=20,
+    imgsz=640,
+    batch=8,
+    space=custom_space,
+)
+```
+
+### Search-space configuration
+
+| Hyperparameter | Search range | Purpose |
+|---|---:|---|
+| `lr0` | 0.00001–0.01 | Initial learning rate |
+| `lrf` | 0.01–1.0 | Final learning-rate factor |
+| `momentum` | 0.6–0.98 | Optimizer momentum |
+| `weight_decay` | 0–0.001 | Weight regularization |
+| `warmup_epochs` | 0–5 | Warmup duration |
+| `box` | 1–10 | Bounding-box loss gain |
+| `cls` | 0.1–4 | Classification loss gain |
+| `dfl` | 0.5–4 | Distribution focal loss gain |
+| `hsv_h` | 0–0.1 | Hue augmentation |
+| `hsv_s` | 0–0.9 | Saturation augmentation |
+| `hsv_v` | 0–0.9 | Value augmentation |
+| `degrees` | 0–45 | Rotation augmentation |
+| `translate` | 0–0.2 | Translation augmentation |
+| `scale` | 0–0.9 | Scaling augmentation |
+| `fliplr` | 0–1 | Horizontal flip probability |
+
+The ranges are illustrative starting values and should be adjusted according to the selected model, dataset, and trainer.
+
+**Note:** Only include hyperparameters supported by the selected trainer and its training configuration. In particular, verify that the loss gains and optimizer parameters are actually consumed by the YOLOE trainer.
+
+### Using the search space with YOLOE-PE
+
+The same approach can be applied to the YOLOE-PE linear-probing trainer:
+
+```python
+from ultralytics import YOLOE
+from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer
+
+model = YOLOE("yoloe-26s-seg.pt")
+
+model.tune(
+    trainer=YOLOEPESegTrainer,
+    data="path/to/data.yaml",
+    epochs=50,
+    iterations=20,
+    imgsz=640,
+    batch=8,
+    space=custom_space,
+)
+```
+
+This provides a unified interface for exploring hyperparameter configurations with both YOLOE segmentation training and YOLOE-PE linear probing.
+
+## 8. Initial testing with COCO8 segmentation
 
 Before applying the modified tuning workflow to the custom segmentation dataset, an initial integration test was performed using the Ultralytics COCO8 segmentation dataset.
 
