@@ -125,7 +125,7 @@ from ultralytics.engine.tuner import Tuner
 tuner = Tuner(
     args={"model": "yoloe-26s-seg.pt"},
     model=model,
-    trainer=YOLOESegTrainer,
+    trainer=YOLOESegTrainer, or YOLOEPESegTrainer
 )
 
 print("Tuner model:", type(tuner.model).__name__)
@@ -167,7 +167,7 @@ from ultralytics.models.yolo.yoloe.train_seg import YOLOEPESegTrainer, YOLOESegt
 model = YOLOE("path/to/yoloe-seg-checkpoint.pt")
 
 model.tune(
-    trainer=YOLOEPESegTrainer,
+    trainer=YOLOEPESegTrainer, or YOLOEPESegTrainer
     data="path/to/data.yaml",
     epochs=50,
     iterations=20,
@@ -178,7 +178,7 @@ model.tune(
 
 Adjust the checkpoint, dataset, and training settings to match your experiment and the trainer API in the Ultralytics checkout you are using. The custom-trainer path in this implementation is not supported together with `use_ray=True`.
 
-### 7. Initial Testing with COCO8 Segmentation Dataset
+### Initial Testing with COCO8 Segmentation Dataset
 
 Before applying the modified tuning workflow to a custom dataset, an initial test was performed using the Ultralytics COCO8 segmentation dataset (`coco8-seg.yaml`).
 
